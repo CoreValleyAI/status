@@ -13,7 +13,7 @@ Keep the three parts together:
 ```
 index.html     the page (all CSS and JS inline)
 status.json    the data feed the page fetches on load
-brand/         cv-brandmark.svg, cv-wordmark-white.svg, cv-wordmark-carbon.svg
+brand/         cv-brandmark.svg, cv-wordmark-dark.svg (two-tone, as in the site header)
 ```
 
 Point the `status` DNS record at the host and enable HTTPS. The page's

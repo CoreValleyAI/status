@@ -41,6 +41,10 @@
     --hydro: #2BDA75; --hydro-bright: #6BF4A6; --hydro-glow: rgba(43,218,117,.35);
     --warning: #F9BA5F; --danger: #F97770; --info: #90969D;
     --on-hydro: #000000;
+    --page-x: clamp(1rem, 5vw, 4rem); --content-max: 80rem;
+    --fs-display-2: clamp(2.5rem, 1.5rem + 4.44vw, 5.5rem);
+    --fs-title-2: clamp(1.5rem, 1.25rem + 1.11vw, 2.25rem);
+    --fs-lead: clamp(1.125rem, 1.042rem + 0.37vw, 1.375rem);
     --font: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
     --mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
   }
@@ -49,49 +53,51 @@
   body { margin: 0; background: var(--bg); color: var(--ink); font: 400 16px/1.6 var(--font); letter-spacing: -.006em; font-optical-sizing: auto; -webkit-font-smoothing: antialiased; }
   a { color: var(--hydro); text-decoration: none; }
   a:hover { text-decoration: underline; text-underline-offset: 3px; }
-  .wrap { max-width: 1040px; margin: 0 auto; padding: 0 24px; }
+  /* The site's page column: 1280 px of content with fluid side margins. */
+  .wrap { max-width: calc(var(--content-max) + 2 * var(--page-x)); margin: 0 auto; padding: 0 var(--page-x); }
   .label { font: 500 12px/1.4 var(--mono); letter-spacing: .14em; text-transform: uppercase; color: var(--mute); }
   .mono { font-family: var(--mono); }
   .nums { font-variant-numeric: tabular-nums; }
 
-  header { position: sticky; top: 0; z-index: 10; border-bottom: 1px solid var(--line-subtle); background: color-mix(in srgb, var(--bg) 78%, transparent); backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px); }
-  .bar { display: flex; align-items: center; gap: 14px; height: 64px; }
-  .brand { display: inline-flex; align-items: center; gap: 12px; color: inherit; }
+  /* The site header: a floating bar of dark glass (corevalley.ai .lg-nav). */
+  header { position: sticky; top: 0; z-index: 10; padding: 8px max(.5rem, calc(var(--page-x) - .875rem)) 0; }
+  .bar { display: flex; align-items: center; gap: 16px; height: 56px; max-width: calc(var(--content-max) + 1.75rem); margin: 0 auto; padding: 0 8px 0 16px; border-radius: 20px; background: rgb(14 16 20 / .5); -webkit-backdrop-filter: blur(18px) saturate(180%); backdrop-filter: blur(18px) saturate(180%); box-shadow: inset 0 1px 0 rgb(255 255 255 / .12), inset 0 -1px 0 rgb(255 255 255 / .04), 0 0 0 1px rgb(255 255 255 / .08), 0 14px 36px -16px rgb(0 0 0 / .8); }
+  .brand { display: inline-flex; align-items: center; gap: 10px; margin-left: -4px; padding: 4px; color: inherit; }
   .brand:hover { text-decoration: none; }
-  /* The homepage lockup (components/layout/logo.tsx, size 19; 16 on phones):
-     official brandmark and wordmark SVGs, never live text, sized from their
-     glyph boxes. Hydro green wordmark. */
-  .brand img { display: block; }
-  .brand .mark { width: 44px; height: 31px; margin-right: -8px; }
-  .brand .word { width: 162px; height: 29px; }
+  /* Official brandmark and two-tone wordmark files, never live text; the
+     wordmark file has 12 px of padding each side at this size. */
+  .brand img { display: block; height: auto; }
+  .brand .mark { width: 32px; }
+  .brand .word { width: 132px; margin-inline: -12px; }
   .brand .tag { font: 500 12px/1 var(--mono); letter-spacing: .14em; text-transform: uppercase; color: var(--mute); padding-left: 12px; border-left: 1px solid var(--line); margin-left: 2px; }
-  .bar nav { margin-left: auto; display: flex; gap: 22px; font-size: 13.5px; font-weight: 500; }
-  .bar nav a { color: var(--ink-2); }
-  .bar nav a:hover { color: var(--ink); text-decoration: none; }
+  .bar nav { display: flex; margin-left: 12px; }
+  .bar nav a, .ghost { display: inline-flex; align-items: center; gap: 4px; height: 36px; padding: 0 12px; border-radius: 999px; font-size: 14px; color: var(--ink-2); white-space: nowrap; transition: color .2s, background-color .2s; }
+  .bar nav a:hover, .ghost:hover { color: var(--ink); background: var(--raised); text-decoration: none; }
+  .actions { display: flex; align-items: center; gap: 6px; margin-left: auto; }
+  .btn { display: inline-flex; align-items: center; justify-content: center; height: 36px; padding: 0 16px; border-radius: 999px; background: var(--hydro); color: var(--on-hydro); font-size: 13px; font-weight: 500; letter-spacing: -.01em; white-space: nowrap; box-shadow: 0 10px 28px -10px var(--hydro-glow); transition: transform .3s cubic-bezier(.16,1,.3,1); }
+  .btn:hover { transform: scale(1.05); text-decoration: none; }
+  .btn-lg { height: 56px; padding: 0 24px; font-size: 15px; }
+  @media (max-width: 960px) { .bar nav { display: none; } }
+  @media (max-width: 560px) { .ghost, .brand .tag { display: none; } }
   @media (max-width: 760px) {
     .bar nav { display: none; }
     .brand .mark { width: 37px; height: 26px; margin-right: -6px; }
     .brand .word { width: 137px; height: 25px; }
   }
 
-  .hero { padding: 48px 0 8px; }
-  .overall { display: grid; grid-template-columns: auto 1fr auto; gap: 18px; align-items: center; padding: 22px 26px; border: 1px solid var(--line); border-radius: 24px; background: var(--card); }
-  .overall h1 { margin: 0; font-size: clamp(1.35rem, 2.6vw, 1.75rem); font-weight: 600; letter-spacing: -.025em; line-height: 1.15; }
-  .overall p { margin: 4px 0 0; color: var(--ink-2); font-size: 14px; }
-  .dot { width: 14px; height: 14px; border-radius: 999px; background: var(--hydro); box-shadow: 0 0 0 4px color-mix(in srgb, var(--hydro) 18%, transparent), 0 0 18px var(--hydro-glow); }
-  .dot[data-s="degraded"] { background: var(--warning); box-shadow: 0 0 0 4px color-mix(in srgb, var(--warning) 18%, transparent); }
-  .dot[data-s="partial"], .dot[data-s="major"] { background: var(--danger); box-shadow: 0 0 0 4px color-mix(in srgb, var(--danger) 18%, transparent); }
-  .dot[data-s="maintenance"] { background: var(--ink-2); box-shadow: none; }
-  .dot[data-s="unknown"] { background: var(--mute); box-shadow: none; }
-  .stamp { text-align: right; font: 400 12px/1.6 var(--mono); color: var(--mute); white-space: nowrap; }
-  .stamp b { display: block; color: var(--ink-2); font-weight: 500; }
-  @media (max-width: 640px) { .overall { grid-template-columns: auto 1fr; } .stamp { grid-column: 1 / -1; text-align: left; } }
+  /* Page hero as on the site: kicker, display heading, lead. */
+  .hero { padding: clamp(4rem, 2rem + 6vw, 7rem) 0 0; }
+  .hero h1 { margin: 16px 0 0; max-width: 16ch; font-size: var(--fs-display-2); line-height: 1; font-weight: 600; letter-spacing: -.03em; }
+  .lede { margin: 24px 0 0; max-width: 42rem; font-size: var(--fs-lead); line-height: 1.45; letter-spacing: -.011em; color: var(--ink-2); }
+  .stamp { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; margin: 28px 0 0; font: 400 12px/1.6 var(--mono); color: var(--mute); }
 
-  section { padding: 40px 0 0; }
-  .sec-head { display: flex; align-items: baseline; justify-content: space-between; gap: 16px; margin-bottom: 14px; }
-  .sec-head h2 { margin: 0; font-size: 1.25rem; font-weight: 600; letter-spacing: -.02em; }
+  section { padding: clamp(4rem, 2rem + 4vw, 6rem) 0 0; }
+  /* Section heads as on the site: kicker, then a two-tone title. */
+  .sec-head { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 16px 24px; margin-bottom: 28px; }
   .sec-head .label { margin: 0; }
-  .card { border: 1px solid var(--line); border-radius: 20px; background: var(--card); overflow: hidden; }
+  .sec-head h2, .cta h2 { margin: 12px 0 0; font-size: var(--fs-title-2); line-height: 1.12; font-weight: 600; letter-spacing: -.015em; }
+  .sec-head h2 span, .cta h2 span { display: block; color: var(--mute); }
+  .card { border: 1px solid var(--line); border-radius: 24px; background: var(--card); overflow: hidden; }
   .group { padding: 12px 22px 6px; border-top: 1px solid var(--line-subtle); }
   .group:first-child { border-top: 0; }
   .comp { display: grid; grid-template-columns: minmax(180px, 1.1fr) 3fr auto; gap: 18px; align-items: center; padding: 14px 22px; border-top: 1px solid var(--line-subtle); }
@@ -110,7 +116,7 @@
   .pill { display: inline-flex; align-items: center; gap: 6px; font: 500 12px/1 var(--mono); letter-spacing: .14em; text-transform: uppercase; padding: 6px 9px; border-radius: 999px; border: 1px solid var(--line); color: var(--ink-2); }
   .pill::before { content: ""; width: 6px; height: 6px; border-radius: 999px; background: var(--hydro); }
   .pill[data-s="degraded"]::before { background: var(--warning); }
-  .pill[data-s="down"]::before { background: var(--danger); }
+  .pill[data-s="down"]::before, .pill[data-s="partial"]::before, .pill[data-s="major"]::before { background: var(--danger); }
   .pill[data-s="maintenance"]::before { background: var(--ink-2); }
   .pill[data-s="unknown"]::before { background: var(--mute); }
   .axis { display: flex; justify-content: space-between; padding: 8px 22px 12px; font: 400 12px/1.4 var(--mono); color: var(--mute); }
@@ -126,8 +132,8 @@
   .chart svg { position: absolute; inset: 0; width: 100%; height: 100%; }
   .chart .empty { position: absolute; inset: 0; display: grid; place-items: center; font: 500 12px/1.4 var(--mono); letter-spacing: .14em; text-transform: uppercase; color: var(--mute); }
   .metric .foot { display: flex; justify-content: space-between; margin-top: 8px; font: 400 12px/1.4 var(--mono); color: var(--mute); }
-  .range { display: inline-flex; gap: 4px; padding: 3px; border: 1px solid var(--line); border-radius: 8px; }
-  .range button { appearance: none; border: 0; background: transparent; color: var(--ink-2); font: 500 12px/1 var(--mono); letter-spacing: .1em; padding: 6px 9px; border-radius: 6px; cursor: pointer; }
+  .range { display: inline-flex; gap: 4px; padding: 3px; border: 1px solid var(--line); border-radius: 999px; }
+  .range button { appearance: none; border: 0; background: transparent; color: var(--ink-2); font: 500 12px/1 var(--mono); letter-spacing: .1em; padding: 8px 12px; border-radius: 999px; cursor: pointer; }
   .range button[aria-pressed="true"] { background: var(--raised); color: var(--ink); box-shadow: inset 0 0 0 1px var(--line); }
 
   .empty-state { padding: 28px 22px; text-align: center; color: var(--ink-2); font-size: 14px; }
@@ -141,30 +147,30 @@
   .incident li b { font: 500 12px/1 var(--mono); letter-spacing: .14em; text-transform: uppercase; color: var(--hydro); margin-right: 8px; }
   .incident li time { font: 400 12px/1 var(--mono); color: var(--mute); margin-left: 8px; }
 
-  .subscribe { padding: 26px; }
-  .subscribe h2 { margin: 0 0 6px; font-size: 1.25rem; font-weight: 600; letter-spacing: -.02em; }
-  .subscribe p { margin: 0; color: var(--ink-2); font-size: 15px; }
-  .links { display: flex; flex-wrap: wrap; gap: 14px; margin-top: 12px; font: 400 12px/1.4 var(--mono); }
+  .cta { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 28px; padding: clamp(28px, 4vw, 48px); }
+  .cta h2 { margin: 0; }
+  .links { display: flex; flex-wrap: wrap; gap: 14px; margin: 16px 0 0; font: 400 12px/1.4 var(--mono); }
   .links a { color: var(--ink-2); }
 
   .legend { display: flex; flex-wrap: wrap; gap: 16px; margin-top: 14px; font: 400 12px/1.4 var(--mono); color: var(--mute); }
   .legend i { display: inline-block; width: 10px; height: 10px; border-radius: 2px; margin-right: 6px; vertical-align: -1px; background: var(--hydro); }
   .legend i.w { background: var(--warning); } .legend i.d { background: var(--danger); } .legend i.m { background: var(--ink-2); } .legend i.n { background: var(--faint); opacity: .45; }
 
-  footer { margin-top: 56px; padding: 26px 0 40px; border-top: 1px solid var(--line-subtle); font: 400 12px/1.7 var(--mono); color: var(--mute); }
-  footer .row { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 10px 24px; }
-  footer a { color: var(--mute); } footer a:hover { color: var(--ink); }
-  .note { margin-top: 10px; font-size: 12px; }
+  footer { margin-top: clamp(4rem, 2rem + 6vw, 8rem); padding: 32px 0 48px; border-top: 1px solid var(--line); font-size: 14px; line-height: 1.5; color: var(--mute); }
+  footer .row { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px 24px; }
+  .flinks { display: flex; flex-wrap: wrap; gap: 8px 20px; }
+  footer a { color: var(--mute); } footer a:hover { color: var(--ink); text-decoration: none; }
+  .note { margin: 20px 0 0; max-width: 56rem; font-size: 12.5px; }
   @media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }
 </style>
 </head>
 <body>
 
 <header>
-  <div class="wrap bar">
+  <div class="bar">
     <a class="brand" href="https://corevalley.ai/" aria-label="Core Valley home">
-      <img class="mark" src="brand/cv-brandmark.svg" alt="" width="44" height="31">
-      <img class="word" src="brand/cv-wordmark-green.svg" alt="" width="162" height="29">
+      <img class="mark" src="brand/cv-brandmark.svg" alt="" width="32" height="22">
+      <img class="word" src="brand/cv-wordmark-dark.svg" alt="" width="132" height="24">
       <span class="tag">status</span>
     </a>
     <nav aria-label="Status navigation">
@@ -172,33 +178,33 @@
       <a href="#metrics">Metrics</a>
       <a href="#maintenance">Maintenance</a>
       <a href="#incidents">Incidents</a>
-      <a href="https://docs.corevalley.ai/">Docs</a>
     </nav>
+    <div class="actions">
+      <a class="ghost" href="https://docs.corevalley.ai/">Docs <span aria-hidden="true">↗</span></a>
+      <a class="btn" href="mailto:info@corevalley.ai">Contact support</a>
+    </div>
   </div>
 </header>
 
 <main class="wrap">
-  <div class="hero">
-    <p class="label">np-ktm-1 · Kathmandu, Nepal</p>
-    <div class="overall" role="status" aria-live="polite" style="margin-top:12px">
-      <span class="dot" id="overall-dot" data-s="unknown" aria-hidden="true"></span>
-      <div>
-        <h1 id="overall-title">Checking status…</h1>
-        <p id="overall-sub">Loading the latest checks.</p>
-      </div>
-      <div class="stamp">
-        <b id="now-npt">—</b>
-        <span id="now-utc">—</span>
-        <span id="refresh">·</span>
-      </div>
-    </div>
+  <div class="hero" role="status" aria-live="polite">
+    <p class="label">Status · np-ktm-1 · Kathmandu, Nepal</p>
+    <h1 id="overall-title">Checking status…</h1>
+    <p class="lede" id="overall-sub">Loading the latest checks.</p>
+    <p class="stamp">
+      <span class="pill" id="overall-dot" data-s="unknown">checking</span>
+      <span id="now-npt">—</span>
+      <span id="now-utc">—</span>
+    </p>
     <noscript><p class="empty-state" style="padding:16px 0">Status data needs JavaScript to render. For the current state, email <a href="mailto:info@corevalley.ai">info@corevalley.ai</a>.</p></noscript>
   </div>
 
   <section id="components">
     <div class="sec-head">
-      <h2>Components</h2>
-      <p class="label">uptime · last 90 days</p>
+      <div>
+        <p class="label">Components</p>
+        <h2>Uptime by service. <span>Last 90 days, one bar a day.</span></h2>
+      </div>
     </div>
     <div class="card" id="components-card"></div>
     <div class="legend">
@@ -212,7 +218,10 @@
 
   <section id="metrics">
     <div class="sec-head">
-      <h2>Metrics</h2>
+      <div>
+        <p class="label">Metrics</p>
+        <h2>Response times. <span>Measured by external checks.</span></h2>
+      </div>
       <div class="range" role="group" aria-label="Time range">
         <button type="button" aria-pressed="true" data-range="24h">24h</button>
         <button type="button" aria-pressed="false" data-range="7d">7d</button>
@@ -224,30 +233,31 @@
 
   <section id="maintenance">
     <div class="sec-head">
-      <h2>Scheduled maintenance</h2>
-      <p class="label">announced 72h ahead</p>
+      <div>
+        <p class="label">Maintenance</p>
+        <h2>Scheduled work. <span>Announced at least 72 hours ahead.</span></h2>
+      </div>
     </div>
     <div class="card" id="maintenance-card"></div>
   </section>
 
   <section id="incidents">
     <div class="sec-head">
-      <h2>Incident history</h2>
-      <p class="label">past 90 days</p>
+      <div>
+        <p class="label">Incidents</p>
+        <h2>Incident history. <span>The past 90 days.</span></h2>
+      </div>
     </div>
     <div class="card" id="incidents-card"></div>
   </section>
 
-  <section id="subscribe">
-    <div class="card subscribe">
+  <section id="contact">
+    <div class="card cta">
       <div>
-        <h2>Stay informed</h2>
-        <p>For incident updates, email <a href="mailto:info@corevalley.ai">info@corevalley.ai</a></p>
-        <div class="links">
-          <a href="status.json">JSON feed</a>
-          <a href="https://corevalley.ai/contact/">Contact support</a>
-        </div>
+        <h2>Something not working? <span>An engineer in Kathmandu will look into it.</span></h2>
+        <p class="links"><a href="status.json">JSON feed</a></p>
       </div>
+      <a class="btn btn-lg" href="mailto:info@corevalley.ai">Email info@corevalley.ai</a>
     </div>
   </section>
 </main>
@@ -255,13 +265,13 @@
 <footer>
   <div class="wrap">
     <div class="row">
-      <span>© <span id="year"></span> Core Valley Pvt. Ltd. · Kathmandu, Nepal</span>
-      <span>
-        <a href="https://corevalley.ai/">corevalley.ai</a> ·
-        <a href="https://docs.corevalley.ai/">Documentation</a> ·
-        <a href="https://corevalley.ai/legal/terms/">Terms</a> ·
-        <a href="mailto:info@corevalley.ai">info@corevalley.ai</a>
-      </span>
+      <span>© <span id="year"></span> Core Valley Pvt. Ltd., Kathmandu</span>
+      <div class="flinks">
+        <a href="https://corevalley.ai/">corevalley.ai</a>
+        <a href="https://docs.corevalley.ai/">Documentation</a>
+        <a href="https://corevalley.ai/legal/privacy">Privacy</a>
+        <a href="https://corevalley.ai/legal/terms">Terms</a>
+      </div>
     </div>
     <p class="note">Times are shown in Nepal Time (UTC+05:45) and UTC. Uptime figures are computed from external checks once monitoring is connected; until then this page shows the component list and no historical data.</p>
   </div>
@@ -304,12 +314,12 @@ var STATUS = {
 
 /* ── Render ──────────────────────────────────────────────────────────────── */
 var OVERALL = {
-  operational: ["All systems operational", "Every monitored component is responding normally."],
-  degraded:    ["Degraded performance", "One or more components are slower than usual. Details below."],
-  partial:     ["Partial outage", "Some components are unavailable. Details below."],
-  major:       ["Major outage", "Core services are unavailable. We are working on it."],
-  maintenance: ["Scheduled maintenance in progress", "Planned work is under way; affected components are listed below."],
-  unknown:     ["Monitoring not yet connected", "Components are listed; uptime and response-time data will appear once external checks are wired in."]
+  operational: ["All systems operational.", "Every monitored component is responding normally.", "operational"],
+  degraded:    ["Degraded performance.", "One or more components are slower than usual. Details below.", "degraded"],
+  partial:     ["Partial outage.", "Some components are unavailable. Details below.", "partial outage"],
+  major:       ["Major outage.", "Core services are unavailable. We are working on it.", "major outage"],
+  maintenance: ["Scheduled maintenance in progress.", "Planned work is under way; affected components are listed below.", "maintenance"],
+  unknown:     ["Monitoring not yet connected.", "Components are listed; uptime and response-time data will appear once external checks are wired in.", "no data"]
 };
 var PILL = { operational: "operational", degraded: "degraded", down: "outage", maintenance: "maintenance", unknown: "no data" };
 /* Anything the feed sends that is not a known key becomes "unknown". */
@@ -337,7 +347,8 @@ function dayLabel(offset) {
 
 function render(data) {
   var ov = known(OVERALL, data.overall), o = OVERALL[ov];
-  document.getElementById("overall-dot").setAttribute("data-s", ov);
+  var ovPill = document.getElementById("overall-dot");
+  ovPill.setAttribute("data-s", ov); ovPill.textContent = o[2];
   document.getElementById("overall-title").textContent = o[0];
   document.getElementById("overall-sub").textContent = o[1];
 
@@ -386,7 +397,7 @@ function render(data) {
   } else arr(data.incidents).forEach(function (x) {
     inc.appendChild(el("div", { class: "incident" }, [
       el("h3", { text: str(x.title) }),
-      el("p", { class: "meta", text: str(x.status).toUpperCase() + " · " + arr(x.components).map(str).join(", ") }),
+      el("p", { class: "meta", text: [str(x.status).toUpperCase(), arr(x.components).map(str).join(", ")].filter(Boolean).join(" · ") }),
       el("ol", null, arr(x.updates).map(function (u) {
         return el("li", null, [el("b", { text: str(u.state) }), str(u.text), el("time", { datetime: str(u.time), text: fmtSafe(u.time, "Asia/Kathmandu") + " NPT" })]);
       }))
@@ -397,10 +408,10 @@ function render(data) {
   var d = data.updatedAt ? dateOf(data.updatedAt) : null;
   if (d) {
     stampNpt.textContent = "Updated " + fmt(d, "Asia/Kathmandu") + " NPT";
-    stampUtc.textContent = fmt(d, "UTC") + " UTC";
+    stampUtc.textContent = "· " + fmt(d, "UTC") + " UTC";
   } else {
     stampNpt.textContent = "No monitor data yet";
-    stampUtc.textContent = fmt(new Date(), "Asia/Kathmandu") + " NPT";
+    stampUtc.textContent = "· " + fmt(new Date(), "Asia/Kathmandu") + " NPT";
   }
 }
 
@@ -425,7 +436,7 @@ function renderMetrics(data, range) {
     } else {
       chart.appendChild(el("div", { class: "empty", text: "Awaiting data · " + range }));
     }
-    var last = pts.length ? pts[pts.length - 1].v + " " + unit : "—";
+    var last = pts.length ? Math.round(pts[pts.length - 1].v) + " " + unit : "—";
     var avg = pts.length ? Math.round(pts.reduce(function (a, p) { return a + p.v; }, 0) / pts.length) + " " + unit : "—";
     grid.appendChild(el("div", { class: "card metric" }, [
       el("div", { class: "top" }, [el("b", { text: str(mt.name) }), el("span", { class: "nums", text: "now " + last })]),
@@ -456,7 +467,7 @@ fetch("status.json", { cache: "no-store" }).then(function (r) { return r.ok ? r.
 
 /* Re-render the clock once a minute so a page left open stays honest. */
 setInterval(function () {
-  if (!dateOf(LIVE.updatedAt)) document.getElementById("now-utc").textContent = fmt(new Date(), "Asia/Kathmandu") + " NPT";
+  if (!dateOf(LIVE.updatedAt)) document.getElementById("now-utc").textContent = "· " + fmt(new Date(), "Asia/Kathmandu") + " NPT";
 }, 60000);
 </script>
 </body>
