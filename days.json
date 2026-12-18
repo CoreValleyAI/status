@@ -1,17 +1,17 @@
 {
   "website": {
     "2026-12-18": {
-      "checks": 1,
-      "up": 1,
-      "ms_total": 323,
+      "checks": 2,
+      "up": 2,
+      "ms_total": 503,
       "excluded": 0
     }
   },
   "docs": {
     "2026-12-18": {
-      "checks": 1,
-      "up": 1,
-      "ms_total": 190,
+      "checks": 2,
+      "up": 2,
+      "ms_total": 310,
       "excluded": 0
     }
   }
