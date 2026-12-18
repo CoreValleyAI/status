@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Core Valley Status</title>
-<meta name="description" content="Live status of the Core Valley GPU cloud: website, console, control-plane API, GPU pods in Kathmandu, JupyterHub, model endpoints, storage and billing. Uptime history and incident reports.">
+<meta name="description" content="Live status of Core Valley services, checked every 5 minutes. Uptime history, response times, incidents and scheduled maintenance.">
 <link rel="canonical" href="https://status.corevalley.ai/">
 <meta name="robots" content="index, follow">
 <meta name="theme-color" content="#000000">
@@ -18,13 +18,12 @@
 <!--
   Core Valley status page — a self-contained static page.
 
-  HOSTING   Upload this folder (index.html, status.json, brand/) to the
-            status host, e.g. status.corevalley.ai. No build step, no server.
-  DATA      The page renders from the STATUS object at the bottom of this
-            file. If a status.json sits beside it, that file is fetched and
-            used instead, so a monitor can update the page by rewriting one
-            JSON file (see README.md in this folder for the schema and for
-            wiring UptimeRobot / Better Stack / a GitHub Action).
+  HOSTING   GitHub Pages. .github/workflows/monitor.yml publishes this page,
+            brand/, fonts/ and a fresh status.json every 5 minutes.
+  DATA      The page renders from the status.json beside it, written by
+            monitor/run.mjs (schema in README.md). The STATUS object at the
+            bottom of this file is only the fallback when that file cannot
+            be read.
   THEME     Dark only.
 -->
 <style>
@@ -48,7 +47,7 @@
     --font: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
     --mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
   }
-  : border-box; }
+  * { box-sizing: border-box; }
   html { -webkit-text-size-adjust: 100%; background: var(--bg); }
   body { margin: 0; background: var(--bg); color: var(--ink); font: 400 16px/1.6 var(--font); letter-spacing: -.006em; font-optical-sizing: auto; -webkit-font-smoothing: antialiased; }
   a { color: var(--hydro); text-decoration: none; }
@@ -122,7 +121,7 @@
   .axis { display: flex; justify-content: space-between; padding: 8px 22px 12px; font: 400 12px/1.4 var(--mono); color: var(--mute); }
   @media (max-width: 720px) { .comp { grid-template-columns: 1fr auto; } .comp .bars { grid-column: 1 / -1; } }
 
-  .metrics { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
+  .metrics { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 14px; }
   @media (max-width: 860px) { .metrics { grid-template-columns: 1fr; } }
   .metric { padding: 18px 20px 14px; }
   .metric .top { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; margin-bottom: 8px; }
@@ -220,7 +219,7 @@
     <div class="sec-head">
       <div>
         <p class="label">Metrics</p>
-        <h2>Response times. <span>Measured by external checks.</span></h2>
+        <h2>Response times. <span>Checked every 5 minutes from outside Nepal.</span></h2>
       </div>
       <div class="range" role="group" aria-label="Time range">
         <button type="button" aria-pressed="true" data-range="24h">24h</button>
@@ -273,40 +272,27 @@
         <a href="https://corevalley.ai/legal/terms">Terms</a>
       </div>
     </div>
-    <p class="note">Times are shown in Nepal Time (UTC+05:45) and UTC. Uptime figures are computed from external checks once monitoring is connected; until then this page shows the component list and no historical data.</p>
+    <p class="note">Times are shown in Nepal Time (UTC+05:45) and UTC. Uptime figures come from checks run every 5 minutes from servers outside Nepal. Days are counted in Nepal Time, and failed checks inside announced maintenance windows are left out.</p>
   </div>
 </footer>
 
 <script>
 /* ── Data ──────────────────────────────────────────────────────────────────
-   Placeholder feed. No numbers here are measurements: every component has no
-   history ("none") and the overall state is "unknown" until a monitor writes
-   status.json beside this page. See README.md for the schema. */
+   Fallback used only when status.json cannot be read. No numbers here are
+   measurements: both components have no history and an unknown state. The
+   real feed is written by monitor/run.mjs; see README.md for the schema. */
 var STATUS = {
   updatedAt: null,                 // ISO timestamp of the last monitor run
   overall: "unknown",              // operational | degraded | partial | major | maintenance | unknown
   groups: [
     { name: "Customer surfaces", components: [
-      { id: "website",  name: "Website",            note: "corevalley.ai",                  status: "unknown", uptime90: null, history: [] },
-      { id: "console",  name: "Customer console",   note: "corevalley.ai/portal",           status: "unknown", uptime90: null, history: [] },
-      { id: "docs",     name: "Documentation",      note: "docs.corevalley.ai",                status: "unknown", uptime90: null, history: [] }
-    ]},
-    { name: "Platform · np-ktm-1", components: [
-      { id: "api",      name: "Control-plane API",  note: "Account and platform API",          status: "unknown", uptime90: null, history: [] },
-      { id: "pods",     name: "GPU pods",           note: "On-demand and reserved GPUs",              status: "unknown", uptime90: null, history: [] },
-      { id: "jupyter",  name: "JupyterHub",         note: "Managed notebooks",              status: "unknown", uptime90: null, history: [] },
-      { id: "endpoints",name: "Model endpoints",    note: "Hosted model inference",    status: "unknown", uptime90: null, history: [] },
-      { id: "storage",  name: "Object & block storage", note: "Volumes, datasets and checkpoints", status: "unknown", uptime90: null, history: [] },
-      { id: "network",  name: "Tenant networking",  note: "Private networks between your workloads",       status: "unknown", uptime90: null, history: [] }
-    ]},
-    { name: "Business", components: [
-      { id: "billing",  name: "Billing & payments", note: "Invoices and payments",      status: "unknown", uptime90: null, history: [] }
+      { id: "website",  name: "Website",       note: "corevalley.ai",      status: "unknown", uptime90: null, history: [] },
+      { id: "docs",     name: "Documentation", note: "docs.corevalley.ai", status: "unknown", uptime90: null, history: [] }
     ]}
   ],
   metrics: [
-    { id: "api-latency",  name: "API response time",      unit: "ms", series: { "24h": [], "7d": [], "30d": [] } },
-    { id: "site-latency", name: "Website response time",  unit: "ms", series: { "24h": [], "7d": [], "30d": [] } },
-    { id: "endpoint-ttft",name: "Endpoint time to first token", unit: "ms", series: { "24h": [], "7d": [], "30d": [] } }
+    { id: "website-latency", name: "Website response time",       unit: "ms", series: { "24h": [], "7d": [], "30d": [] } },
+    { id: "docs-latency",    name: "Documentation response time", unit: "ms", series: { "24h": [], "7d": [], "30d": [] } }
   ],
   maintenance: [],   // { title, components:[ids], start, end, note }
   incidents: []      // { title, status, components:[ids], updates:[{state,time,text}] }
@@ -319,7 +305,7 @@ var OVERALL = {
   partial:     ["Partial outage.", "Some components are unavailable. Details below.", "partial outage"],
   major:       ["Major outage.", "Core services are unavailable. We are working on it.", "major outage"],
   maintenance: ["Scheduled maintenance in progress.", "Planned work is under way; affected components are listed below.", "maintenance"],
-  unknown:     ["Monitoring not yet connected.", "Components are listed; uptime and response-time data will appear once external checks are wired in.", "no data"]
+  unknown:     ["Status unknown.", "The latest checks could not be read. Try again in a few minutes.", "no data"]
 };
 var PILL = { operational: "operational", degraded: "degraded", down: "outage", maintenance: "maintenance", unknown: "no data" };
 /* Anything the feed sends that is not a known key becomes "unknown". */
@@ -328,7 +314,7 @@ function str(v) { return typeof v === "string" || typeof v === "number" ? String
 function arr(v) { return Array.isArray(v) ? v : []; }
 function num(v) { return typeof v === "number" && Number.isFinite(v) ? v : null; }
 function pctText(v) { var n = typeof v === "string" && v.trim() !== "" ? Number(v) : v; return typeof n === "number" && Number.isFinite(n) ? n.toFixed(2) + "%" : "—"; }
-function dateOf(v) { var d = new Date(v); return isNaN(d.getTime()) ? null : d; }
+function dateOf(v) { if (typeof v !== "string" && typeof v !== "number") return null; var d = new Date(v); return isNaN(d.getTime()) ? null : d; }
 function fmtSafe(v, tz) { var d = dateOf(v); return d ? fmt(d, tz) : "—"; }
 
 function el(tag, attrs, children) {
@@ -340,13 +326,19 @@ function el(tag, attrs, children) {
 function fmt(date, tz) {
   try { return new Intl.DateTimeFormat("en-GB", { timeZone: tz, dateStyle: "medium", timeStyle: "short" }).format(date); } catch (e) { return date.toISOString(); }
 }
+/* The Nepal calendar date `offset` days ago (the monitor buckets days in Nepal Time). */
 function dayLabel(offset) {
-  var d = new Date(); d.setDate(d.getDate() - offset);
-  return d.toISOString().slice(0, 10);
+  return new Date(Date.now() + 20700000 - offset * 86400000).toISOString().slice(0, 10);
 }
 
 function render(data) {
   var ov = known(OVERALL, data.overall), o = OVERALL[ov];
+  /* A feed older than 30 minutes (or none at all) must not show a green headline. */
+  var upd = dateOf(data.updatedAt);
+  if (!upd || Date.now() - upd.getTime() > 30 * 60000) {
+    ov = "unknown";
+    o = ["Checks are delayed.", upd ? "The last check ran " + fmt(upd, "Asia/Kathmandu") + " NPT. Figures below may be out of date." : "Checks haven't started yet.", "delayed"];
+  }
   var ovPill = document.getElementById("overall-dot");
   ovPill.setAttribute("data-s", ov); ovPill.textContent = o[2];
   document.getElementById("overall-title").textContent = o[0];
@@ -356,10 +348,11 @@ function render(data) {
   arr(data.groups).forEach(function (g) {
     comps.appendChild(el("div", { class: "group" }, [el("p", { class: "label", text: str(g.name) })]));
     arr(g.components).forEach(function (c) {
-      var hist = arr(c.history), cnt = { operational: 0, degraded: 0, down: 0, maintenance: 0 }, seen = 0;
+      var byDate = {}, cnt = { operational: 0, degraded: 0, down: 0, maintenance: 0 }, seen = 0;
+      arr(c.history).forEach(function (h) { if (h && typeof h.date === "string") byDate[h.date] = h; });
       var bars = el("div", { class: "bars", role: "img" });
       for (var i = 89; i >= 0; i--) {
-        var day = hist[i];
+        var day = byDate[dayLabel(i)];
         var s = day && typeof day.status === "string" && PILL.hasOwnProperty(day.status) && day.status !== "unknown" ? day.status : "none";
         if (s !== "none") { cnt[s]++; seen++; }
         bars.appendChild(el("i", { "data-s": s, "aria-hidden": "true", title: dayLabel(i) + " · " + (s === "none" ? "no data" : PILL[s]) }));
@@ -393,7 +386,7 @@ function render(data) {
 
   var inc = document.getElementById("incidents-card"); inc.textContent = "";
   if (!arr(data.incidents).length) {
-    inc.appendChild(el("div", { class: "empty-state" }, [el("b", { text: "No incidents reported" }), "When monitoring is connected, incidents appear here with a timeline: investigating → identified → monitoring → resolved."]));
+    inc.appendChild(el("div", { class: "empty-state" }, [el("b", { text: "No incidents reported" }), "Incidents appear here with a timeline: investigating → identified → monitoring → resolved."]));
   } else arr(data.incidents).forEach(function (x) {
     inc.appendChild(el("div", { class: "incident" }, [
       el("h3", { text: str(x.title) }),
@@ -405,7 +398,7 @@ function render(data) {
   });
 
   var stampNpt = document.getElementById("now-npt"), stampUtc = document.getElementById("now-utc");
-  var d = data.updatedAt ? dateOf(data.updatedAt) : null;
+  var d = upd;
   if (d) {
     stampNpt.textContent = "Updated " + fmt(d, "Asia/Kathmandu") + " NPT";
     stampUtc.textContent = "· " + fmt(d, "UTC") + " UTC";
@@ -438,10 +431,12 @@ function renderMetrics(data, range) {
     }
     var last = pts.length ? Math.round(pts[pts.length - 1].v) + " " + unit : "—";
     var avg = pts.length ? Math.round(pts.reduce(function (a, p) { return a + p.v; }, 0) / pts.length) + " " + unit : "—";
+    var sorted = pts.map(function (p) { return p.v; }).sort(function (a, b) { return a - b; });
+    var p95 = sorted.length ? Math.round(sorted[Math.ceil(sorted.length * 0.95) - 1]) + " " + unit : "—";
     grid.appendChild(el("div", { class: "card metric" }, [
       el("div", { class: "top" }, [el("b", { text: str(mt.name) }), el("span", { class: "nums", text: "now " + last })]),
       chart,
-      el("div", { class: "foot" }, [el("span", { text: range + " · avg " + avg }), el("span", { text: "p95 —" })])
+      el("div", { class: "foot" }, [el("span", { text: range + " · avg " + avg }), el("span", { text: "p95 " + p95 })])
     ]));
   });
 }
@@ -457,18 +452,18 @@ document.querySelectorAll(".range button").forEach(function (b) {
 document.getElementById("year").textContent = new Date().getUTCFullYear();
 
 var LIVE = STATUS;
-render(LIVE);
 
-/* status.json beside the page overrides the inline placeholder. Fails
-   quietly (file: URLs, missing file, offline) and keeps the placeholder. */
-fetch("status.json", { cache: "no-store" }).then(function (r) { return r.ok ? r.json() : null; }).then(function (json) {
-  if (json && Array.isArray(json.groups)) { LIVE = json; render(LIVE); }
-}).catch(function () {});
+/* status.json beside the page replaces the fallback. If it cannot be read
+   (file: URLs, missing file, offline) the fallback is shown instead. */
+function load() {
+  return fetch("status.json", { cache: "no-store" }).then(function (r) { return r.ok ? r.json() : null; }).then(function (json) {
+    if (json && Array.isArray(json.groups)) LIVE = json;
+  }).catch(function () {}).then(function () { render(LIVE); });
+}
+load();
 
-/* Re-render the clock once a minute so a page left open stays honest. */
-setInterval(function () {
-  if (!dateOf(LIVE.updatedAt)) document.getElementById("now-utc").textContent = "· " + fmt(new Date(), "Asia/Kathmandu") + " NPT";
-}, 60000);
+/* Refetch once a minute so a page left open stays honest (new data, or the stale warning). */
+setInterval(load, 60000);
 </script>
 </body>
 </html>

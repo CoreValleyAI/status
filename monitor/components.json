@@ -1,0 +1,9 @@
+[
+  {
+    "name": "Customer surfaces",
+    "components": [
+      { "id": "website", "name": "Website", "note": "corevalley.ai", "url": "https://corevalley.ai/", "expect": "in the Kathmandu Valley", "slowMs": 3000 },
+      { "id": "docs", "name": "Documentation", "note": "docs.corevalley.ai", "url": "https://docs.corevalley.ai/", "expect": "Documentation", "slowMs": 3000 }
+    ]
+  }
+]

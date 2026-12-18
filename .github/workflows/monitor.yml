@@ -1,0 +1,65 @@
+name: Monitor
+
+on:
+  schedule:
+    - cron: "*/5 * * * *"
+  workflow_dispatch:
+  push:
+    branches: [main]
+
+concurrency:
+  group: monitor
+  cancel-in-progress: false
+
+permissions:
+  contents: write
+  pages: write
+  id-token: write
+
+jobs:
+  monitor:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: main
+
+      - uses: actions/checkout@v7
+        with:
+          ref: data
+          path: data
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+
+      - name: Check components
+        run: node monitor/run.mjs
+
+      - name: Save data
+        working-directory: data
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git diff --cached --quiet || { git commit -m "Checks $(date -u +%Y-%m-%dT%H:%M:%SZ)" && git push origin HEAD:data; }
+
+      - name: Assemble site
+        run: |
+          mkdir -p _site
+          cp -r index.html brand fonts _site/
+          if [ -f CNAME ]; then cp CNAME _site/; fi
+
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          path: _site
+
+      - id: deploy
+        uses: actions/deploy-pages@v5
+
+      - name: Fail if a component is down
+        run: |
+          node -e 'const s = JSON.parse(require("fs").readFileSync("_site/status.json")); const d = s.groups.flatMap((g) => g.components).filter((c) => c.status === "down"); if (d.length) { console.error("Down: " + d.map((c) => c.name).join(", ")); process.exit(1); }'
