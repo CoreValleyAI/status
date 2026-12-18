@@ -1,4 +1,4 @@
-# CoreValley status page
+# Core Valley status page
 
 A self-contained static status page for **status.corevalley.ai**. No build
 step, no framework: `index.html` renders from `status.json`, and `brand/`
@@ -26,9 +26,7 @@ differs. The main site links here from the header and footer
 
 Create a second Pages site from a `status` branch, or a separate repository
 `CoreValleyAI/status`, add a `CNAME` file containing `status.corevalley.ai`,
-and add a DNS `CNAME` record `status → corevalleyai.github.io`. The
-`doc_cname_readme.txt` at the repo root walks through the same steps for the
-docs host; they are identical apart from the name.
+and add a DNS `CNAME` record `status → corevalleyai.github.io`.
 
 ## Data feed
 

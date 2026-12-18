@@ -14,18 +14,18 @@
     {
       "name": "Platform · np-ktm-1",
       "components": [
-        { "id": "api", "name": "Control-plane API", "note": "api · auth · metering", "status": "unknown", "uptime90": null, "history": [] },
-        { "id": "pods", "name": "GPU pods", "note": "h200 · mig · hami", "status": "unknown", "uptime90": null, "history": [] },
-        { "id": "jupyter", "name": "JupyterHub", "note": "managed notebooks", "status": "unknown", "uptime90": null, "history": [] },
-        { "id": "endpoints", "name": "Model endpoints", "note": "openai-compatible inference", "status": "unknown", "uptime90": null, "history": [] },
-        { "id": "storage", "name": "Object & block storage", "note": "volumes · datasets · checkpoints", "status": "unknown", "uptime90": null, "history": [] },
-        { "id": "network", "name": "Tenant networking", "note": "vcluster · cilium policy", "status": "unknown", "uptime90": null, "history": [] }
+        { "id": "api", "name": "Control-plane API", "note": "Account and platform API", "status": "unknown", "uptime90": null, "history": [] },
+        { "id": "pods", "name": "GPU pods", "note": "On-demand and reserved GPUs", "status": "unknown", "uptime90": null, "history": [] },
+        { "id": "jupyter", "name": "JupyterHub", "note": "Managed notebooks", "status": "unknown", "uptime90": null, "history": [] },
+        { "id": "endpoints", "name": "Model endpoints", "note": "Hosted model inference", "status": "unknown", "uptime90": null, "history": [] },
+        { "id": "storage", "name": "Object & block storage", "note": "Volumes, datasets and checkpoints", "status": "unknown", "uptime90": null, "history": [] },
+        { "id": "network", "name": "Tenant networking", "note": "Private networks between your workloads", "status": "unknown", "uptime90": null, "history": [] }
       ]
     },
     {
       "name": "Business",
       "components": [
-        { "id": "billing", "name": "Billing & payments", "note": "esewa · khalti · invoices", "status": "unknown", "uptime90": null, "history": [] }
+        { "id": "billing", "name": "Billing & payments", "note": "Invoices and payments", "status": "unknown", "uptime90": null, "history": [] }
       ]
     }
   ],

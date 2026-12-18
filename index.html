@@ -3,23 +3,20 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>CoreValley System Status</title>
-<meta name="description" content="Live status of the CoreValley GPU cloud: website, console, control-plane API, GPU pods in Kathmandu, JupyterHub, model endpoints, storage and billing. Uptime history and incident reports.">
+<title>Core Valley Status</title>
+<meta name="description" content="Live status of the Core Valley GPU cloud: website, console, control-plane API, GPU pods in Kathmandu, JupyterHub, model endpoints, storage and billing. Uptime history and incident reports.">
 <link rel="canonical" href="https://status.corevalley.ai/">
 <meta name="robots" content="index, follow">
-<meta name="theme-color" content="#F3F5F7">
-<!-- Theme, before first paint: the visitor's saved choice, else light (the
-     same rule and storage key as corevalley.ai; the OS setting is not read). -->
-<script>(function(){var t="light";try{var s=localStorage.getItem("cv-theme");if(s==="light"||s==="dark")t=s}catch(e){}document.documentElement.setAttribute("data-theme",t);var m=document.querySelector('meta[name="theme-color"]');if(m)m.setAttribute("content",t==="dark"?"#000000":"#F3F5F7")})();</script>
+<meta name="theme-color" content="#000000">
 <meta property="og:type" content="website">
-<meta property="og:site_name" content="CoreValley Status">
-<meta property="og:title" content="CoreValley System Status">
-<meta property="og:description" content="Uptime, incidents and maintenance for the CoreValley GPU cloud in Kathmandu.">
+<meta property="og:site_name" content="Core Valley Status">
+<meta property="og:title" content="Core Valley Status">
+<meta property="og:description" content="Uptime, incidents and maintenance for the Core Valley GPU cloud in Kathmandu.">
 <meta property="og:url" content="https://status.corevalley.ai/">
 <link rel="icon" href="brand/cv-brandmark.svg" type="image/svg+xml">
-<link rel="preload" href="fonts/manrope-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/inter-latin.woff2" as="font" type="font/woff2" crossorigin>
 <!--
-  CoreValley status page — a self-contained static page.
+  Core Valley status page — a self-contained static page.
 
   HOSTING   Upload this folder (index.html, status.json, brand/) to the
             status host, e.g. status.corevalley.ai. No build step, no server.
@@ -28,45 +25,32 @@
             used instead, so a monitor can update the page by rewriting one
             JSON file (see README.md in this folder for the schema and for
             wiring UptimeRobot / Better Stack / a GitHub Action).
-  THEME     Light by default; the header switch toggles a true-black dark
-            theme and remembers it (localStorage "cv-theme").
+  THEME     Dark only.
 -->
 <style>
-  /* Brand faces, self-hosted (Latin subset, variable weight; SIL Open Font
-     License) so visiting the page sends nothing to a third party. */
-  @font-face { font-family: "Manrope"; font-style: normal; font-weight: 200 800; font-display: swap; src: url("fonts/manrope-latin.woff2") format("woff2"); }
+  /* Brand faces, self-hosted (Latin subset, variable weight; Inter under the
+     SIL OFL, JetBrains Mono under the SIL OFL; licences in fonts/) so visiting
+     the page sends nothing to a third party. */
+  @font-face { font-family: "Inter"; font-style: normal; font-weight: 100 900; font-display: swap; src: url("fonts/inter-latin.woff2") format("woff2"); }
   @font-face { font-family: "JetBrains Mono"; font-style: normal; font-weight: 100 800; font-display: swap; src: url("fonts/jetbrains-mono-latin.woff2") format("woff2"); }
-  /* Light by default; dark (true black, OLED, with neutral greys rather than
-     the blue-tinted carbon) when chosen with the header switch. */
   :root {
-    color-scheme: light;
-    --bg: #F3F5F7; --bg-2: #EAEEF2; --card: #FBFCFD; --raised: #FFFFFF; --hover: #E6EAEF;
-    --ink: #161C26; --ink-2: #4B5563; --mute: #5B6472; --faint: #C5CBD3;
-    --line: rgba(11,15,23,.13); --line-subtle: rgba(11,15,23,.08);
-    --hydro: #15803D; --hydro-dark: #166534; --hydro-glow: rgba(21,128,61,.25);
-    --warning: #B45309; --danger: #DC2626; --info: #0369A1;
-    --shadow: 0 12px 40px rgba(15,23,42,.14);
-    --on-hydro: #FFFFFF;
-    --font: "Manrope", system-ui, -apple-system, "Segoe UI", sans-serif;
+    color-scheme: dark;
+    --bg: #000000; --card: #090B0E; --raised: #111417; --hover: #111417;
+    --ink: #EFF2F5; --ink-2: #B3B8BE; --mute: #90969D;
+    --faint: #636A71; --line: #212428; --line-subtle: #212428;
+    --hydro: #2BDA75; --hydro-bright: #6BF4A6; --hydro-glow: rgba(43,218,117,.35);
+    --warning: #F9BA5F; --danger: #F97770; --info: #90969D;
+    --on-hydro: #000000;
+    --font: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
     --mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
   }
-  :root[data-theme="dark"] {
-      color-scheme: dark;
-      --bg: #000000; --bg-2: #050505; --card: #0A0A0A; --raised: #111111; --hover: #1A1A1A;
-      --ink: #EDEDED; --ink-2: #A3A3A3; --mute: #737373; --faint: #2E2E2E;
-      --line: rgba(255,255,255,.12); --line-subtle: rgba(255,255,255,.07);
-      --hydro: #4ADE80; --hydro-dark: #16A34A; --hydro-glow: rgba(74,222,128,.35);
-      --warning: #FBBF24; --danger: #F87171; --info: #38BDF8;
-      --shadow: 0 12px 40px rgba(0,0,0,.8);
-      --on-hydro: #000000;
-  }
-  * { box-sizing: border-box; }
+  : border-box; }
   html { -webkit-text-size-adjust: 100%; background: var(--bg); }
-  body { margin: 0; background: var(--bg); color: var(--ink); font: 300 15px/1.6 var(--font); -webkit-font-smoothing: antialiased; }
+  body { margin: 0; background: var(--bg); color: var(--ink); font: 400 16px/1.6 var(--font); letter-spacing: -.006em; font-optical-sizing: auto; -webkit-font-smoothing: antialiased; }
   a { color: var(--hydro); text-decoration: none; }
   a:hover { text-decoration: underline; text-underline-offset: 3px; }
   .wrap { max-width: 1040px; margin: 0 auto; padding: 0 24px; }
-  .label { font: 500 11px/1.4 var(--mono); letter-spacing: .14em; text-transform: uppercase; color: var(--mute); }
+  .label { font: 500 12px/1.4 var(--mono); letter-spacing: .14em; text-transform: uppercase; color: var(--mute); }
   .mono { font-family: var(--mono); }
   .nums { font-variant-numeric: tabular-nums; }
 
@@ -76,71 +60,60 @@
   .brand:hover { text-decoration: none; }
   /* The homepage lockup (components/layout/logo.tsx, size 19; 16 on phones):
      official brandmark and wordmark SVGs, never live text, sized from their
-     glyph boxes. Carbon wordmark on light, Hydro green on dark. */
+     glyph boxes. Hydro green wordmark. */
   .brand img { display: block; }
   .brand .mark { width: 44px; height: 31px; margin-right: -8px; }
   .brand .word { width: 162px; height: 29px; }
-  .brand .word-green { display: none; }
-  :root[data-theme="dark"] .brand .word-carbon { display: none; }
-  :root[data-theme="dark"] .brand .word-green { display: block; }
-  .brand .tag { font: 500 11px/1 var(--mono); letter-spacing: .14em; text-transform: uppercase; color: var(--mute); padding-left: 12px; border-left: 1px solid var(--line); margin-left: 2px; }
-  @media (max-width: 760px) {
-    .brand .mark { width: 37px; height: 26px; margin-right: -6px; }
-    .brand .word { width: 137px; height: 25px; }
-  }
+  .brand .tag { font: 500 12px/1 var(--mono); letter-spacing: .14em; text-transform: uppercase; color: var(--mute); padding-left: 12px; border-left: 1px solid var(--line); margin-left: 2px; }
   .bar nav { margin-left: auto; display: flex; gap: 22px; font-size: 13.5px; font-weight: 500; }
   .bar nav a { color: var(--ink-2); }
   .bar nav a:hover { color: var(--ink); text-decoration: none; }
-  .theme-btn { margin-left: 4px; display: inline-flex; align-items: center; justify-content: center; width: 32px; height: 32px; flex: none; padding: 0; border: 0; border-radius: 6px; background: transparent; color: var(--ink-2); cursor: pointer; transition: background-color .15s, color .15s; }
-  .theme-btn:hover { background: var(--hover); color: var(--ink); }
-  .theme-btn:focus-visible { outline: 2px solid var(--hydro); outline-offset: 2px; }
-  .theme-btn svg { width: 16px; height: 16px; }
-  .theme-btn .sun { display: none; }
-  :root[data-theme="dark"] .theme-btn .sun { display: block; }
-  :root[data-theme="dark"] .theme-btn .moon { display: none; }
-  /* Phones: the section links go (they are on-page anchors), the switch stays. */
-  @media (max-width: 760px) { .bar nav { display: none; } .theme-btn { margin-left: auto; width: 44px; height: 44px; } }
+  @media (max-width: 760px) {
+    .bar nav { display: none; }
+    .brand .mark { width: 37px; height: 26px; margin-right: -6px; }
+    .brand .word { width: 137px; height: 25px; }
+  }
 
   .hero { padding: 48px 0 8px; }
-  .overall { display: grid; grid-template-columns: auto 1fr auto; gap: 18px; align-items: center; padding: 22px 26px; border: 1px solid var(--line); border-radius: 12px; background: linear-gradient(177deg, rgba(255,255,255,.045), rgba(255,255,255,0) 60%), var(--card); box-shadow: inset 0 1px 0 rgba(255,255,255,.06), var(--shadow); }
-  .overall h1 { margin: 0; font-size: clamp(1.35rem, 2.6vw, 1.75rem); font-weight: 600; letter-spacing: -.02em; line-height: 1.15; }
+  .overall { display: grid; grid-template-columns: auto 1fr auto; gap: 18px; align-items: center; padding: 22px 26px; border: 1px solid var(--line); border-radius: 24px; background: var(--card); }
+  .overall h1 { margin: 0; font-size: clamp(1.35rem, 2.6vw, 1.75rem); font-weight: 600; letter-spacing: -.025em; line-height: 1.15; }
   .overall p { margin: 4px 0 0; color: var(--ink-2); font-size: 14px; }
   .dot { width: 14px; height: 14px; border-radius: 999px; background: var(--hydro); box-shadow: 0 0 0 4px color-mix(in srgb, var(--hydro) 18%, transparent), 0 0 18px var(--hydro-glow); }
   .dot[data-s="degraded"] { background: var(--warning); box-shadow: 0 0 0 4px color-mix(in srgb, var(--warning) 18%, transparent); }
   .dot[data-s="partial"], .dot[data-s="major"] { background: var(--danger); box-shadow: 0 0 0 4px color-mix(in srgb, var(--danger) 18%, transparent); }
-  .dot[data-s="maintenance"] { background: var(--info); box-shadow: 0 0 0 4px color-mix(in srgb, var(--info) 18%, transparent); }
-  .dot[data-s="unknown"] { background: var(--faint); box-shadow: none; }
+  .dot[data-s="maintenance"] { background: var(--ink-2); box-shadow: none; }
+  .dot[data-s="unknown"] { background: var(--mute); box-shadow: none; }
   .stamp { text-align: right; font: 400 12px/1.6 var(--mono); color: var(--mute); white-space: nowrap; }
   .stamp b { display: block; color: var(--ink-2); font-weight: 500; }
   @media (max-width: 640px) { .overall { grid-template-columns: auto 1fr; } .stamp { grid-column: 1 / -1; text-align: left; } }
 
   section { padding: 40px 0 0; }
   .sec-head { display: flex; align-items: baseline; justify-content: space-between; gap: 16px; margin-bottom: 14px; }
-  .sec-head h2 { margin: 0; font-size: 1.05rem; font-weight: 600; letter-spacing: -.01em; }
+  .sec-head h2 { margin: 0; font-size: 1.25rem; font-weight: 600; letter-spacing: -.02em; }
   .sec-head .label { margin: 0; }
-  .card { border: 1px solid var(--line); border-radius: 12px; background: var(--card); box-shadow: inset 0 1px 0 rgba(255,255,255,.05); overflow: hidden; }
+  .card { border: 1px solid var(--line); border-radius: 20px; background: var(--card); overflow: hidden; }
   .group { padding: 12px 22px 6px; border-top: 1px solid var(--line-subtle); }
   .group:first-child { border-top: 0; }
   .comp { display: grid; grid-template-columns: minmax(180px, 1.1fr) 3fr auto; gap: 18px; align-items: center; padding: 14px 22px; border-top: 1px solid var(--line-subtle); }
-  .comp .name { font-weight: 500; font-size: 14px; }
-  .comp .name small { display: block; font: 400 11.5px/1.5 var(--mono); color: var(--mute); }
+  .comp .name { font-weight: 500; font-size: 15px; }
+  .comp .name small { display: block; font: 400 12px/1.5 var(--mono); color: var(--mute); }
   .bars { display: grid; grid-template-columns: repeat(90, 1fr); gap: 2px; height: 30px; }
   .bars i { display: block; border-radius: 2px; background: var(--hydro); opacity: .85; }
   .bars i[data-s="degraded"] { background: var(--warning); }
   .bars i[data-s="down"] { background: var(--danger); }
-  .bars i[data-s="maintenance"] { background: var(--info); }
+  .bars i[data-s="maintenance"] { background: var(--ink-2); }
   .bars i[data-s="none"] { background: var(--faint); opacity: .45; }
   .bars i:hover { opacity: 1; outline: 1px solid var(--ink); }
-  .pct { text-align: right; min-width: 92px; }
+  .pct { text-align: right; min-width: 136px; } /* fits the widest pill, so every row's bars line up */
   .pct b { display: block; font: 500 15px/1.2 var(--mono); }
-  .pct span { font: 400 11px/1.4 var(--mono); color: var(--mute); }
-  .pill { display: inline-flex; align-items: center; gap: 6px; font: 500 11px/1 var(--mono); letter-spacing: .08em; text-transform: uppercase; padding: 6px 9px; border-radius: 999px; border: 1px solid var(--line); color: var(--ink-2); }
+  .pct span { font: 400 12px/1.4 var(--mono); color: var(--mute); }
+  .pill { display: inline-flex; align-items: center; gap: 6px; font: 500 12px/1 var(--mono); letter-spacing: .14em; text-transform: uppercase; padding: 6px 9px; border-radius: 999px; border: 1px solid var(--line); color: var(--ink-2); }
   .pill::before { content: ""; width: 6px; height: 6px; border-radius: 999px; background: var(--hydro); }
   .pill[data-s="degraded"]::before { background: var(--warning); }
   .pill[data-s="down"]::before { background: var(--danger); }
-  .pill[data-s="maintenance"]::before { background: var(--info); }
-  .pill[data-s="unknown"]::before { background: var(--faint); }
-  .axis { display: flex; justify-content: space-between; padding: 8px 22px 12px; font: 400 11px/1.4 var(--mono); color: var(--mute); }
+  .pill[data-s="maintenance"]::before { background: var(--ink-2); }
+  .pill[data-s="unknown"]::before { background: var(--mute); }
+  .axis { display: flex; justify-content: space-between; padding: 8px 22px 12px; font: 400 12px/1.4 var(--mono); color: var(--mute); }
   @media (max-width: 720px) { .comp { grid-template-columns: 1fr auto; } .comp .bars { grid-column: 1 / -1; } }
 
   .metrics { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
@@ -148,46 +121,40 @@
   .metric { padding: 18px 20px 14px; }
   .metric .top { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; margin-bottom: 8px; }
   .metric .top b { font-weight: 500; font-size: 14px; }
-  .metric .top span { font: 400 11.5px/1.4 var(--mono); color: var(--mute); }
+  .metric .top span { font: 400 12px/1.4 var(--mono); color: var(--mute); }
   .chart { position: relative; height: 120px; border-radius: 8px; border: 1px dashed var(--line); background: repeating-linear-gradient(to top, var(--line-subtle) 0 1px, transparent 1px 30px); }
   .chart svg { position: absolute; inset: 0; width: 100%; height: 100%; }
-  .chart .empty { position: absolute; inset: 0; display: grid; place-items: center; font: 400 11.5px/1.4 var(--mono); letter-spacing: .06em; text-transform: uppercase; color: var(--mute); }
-  .metric .foot { display: flex; justify-content: space-between; margin-top: 8px; font: 400 11px/1.4 var(--mono); color: var(--mute); }
+  .chart .empty { position: absolute; inset: 0; display: grid; place-items: center; font: 500 12px/1.4 var(--mono); letter-spacing: .14em; text-transform: uppercase; color: var(--mute); }
+  .metric .foot { display: flex; justify-content: space-between; margin-top: 8px; font: 400 12px/1.4 var(--mono); color: var(--mute); }
   .range { display: inline-flex; gap: 4px; padding: 3px; border: 1px solid var(--line); border-radius: 8px; }
-  .range button { appearance: none; border: 0; background: transparent; color: var(--ink-2); font: 500 11px/1 var(--mono); letter-spacing: .06em; padding: 6px 9px; border-radius: 6px; cursor: pointer; }
+  .range button { appearance: none; border: 0; background: transparent; color: var(--ink-2); font: 500 12px/1 var(--mono); letter-spacing: .1em; padding: 6px 9px; border-radius: 6px; cursor: pointer; }
   .range button[aria-pressed="true"] { background: var(--raised); color: var(--ink); box-shadow: inset 0 0 0 1px var(--line); }
 
   .empty-state { padding: 28px 22px; text-align: center; color: var(--ink-2); font-size: 14px; }
   .empty-state b { display: block; color: var(--ink); font-weight: 500; margin-bottom: 4px; }
   .incident { padding: 18px 22px; border-top: 1px solid var(--line-subtle); }
   .incident:first-child { border-top: 0; }
-  .incident h3 { margin: 0 0 4px; font-size: 15px; font-weight: 600; }
-  .incident .meta { font: 400 11.5px/1.6 var(--mono); color: var(--mute); }
+  .incident h3 { margin: 0 0 4px; font-size: 16px; font-weight: 600; letter-spacing: -.02em; }
+  .incident .meta { font: 400 12px/1.6 var(--mono); color: var(--mute); }
   .incident ol { list-style: none; margin: 12px 0 0; padding: 0; border-left: 2px solid var(--line); }
   .incident li { padding: 4px 0 4px 14px; font-size: 13.5px; }
-  .incident li b { font: 500 11px/1 var(--mono); letter-spacing: .1em; text-transform: uppercase; color: var(--hydro); margin-right: 8px; }
-  .incident li time { font: 400 11px/1 var(--mono); color: var(--mute); margin-left: 8px; }
+  .incident li b { font: 500 12px/1 var(--mono); letter-spacing: .14em; text-transform: uppercase; color: var(--hydro); margin-right: 8px; }
+  .incident li time { font: 400 12px/1 var(--mono); color: var(--mute); margin-left: 8px; }
 
-  .subscribe { display: grid; grid-template-columns: 1.2fr 1fr; gap: 24px; padding: 26px; }
-  @media (max-width: 720px) { .subscribe { grid-template-columns: 1fr; } }
-  .subscribe h2 { margin: 0 0 6px; font-size: 1.05rem; font-weight: 600; }
-  .subscribe p { margin: 0; color: var(--ink-2); font-size: 14px; }
-  form.sub { display: flex; gap: 8px; align-self: center; }
-  form.sub input { flex: 1; height: 40px; padding: 0 12px; border-radius: 6px; border: 1px solid var(--line); background: var(--hover); color: var(--ink); font: 400 14px var(--font); }
-  form.sub input:focus { outline: 2px solid var(--hydro); outline-offset: 2px; }
-  form.sub button { height: 40px; padding: 0 16px; border-radius: 6px; border: 0; background: var(--hydro); color: var(--on-hydro); font: 600 13px var(--font); cursor: pointer; }
+  .subscribe { padding: 26px; }
+  .subscribe h2 { margin: 0 0 6px; font-size: 1.25rem; font-weight: 600; letter-spacing: -.02em; }
+  .subscribe p { margin: 0; color: var(--ink-2); font-size: 15px; }
   .links { display: flex; flex-wrap: wrap; gap: 14px; margin-top: 12px; font: 400 12px/1.4 var(--mono); }
   .links a { color: var(--ink-2); }
-  .links a[aria-disabled="true"] { color: var(--mute); pointer-events: none; }
 
-  .legend { display: flex; flex-wrap: wrap; gap: 16px; margin-top: 14px; font: 400 11.5px/1.4 var(--mono); color: var(--mute); }
+  .legend { display: flex; flex-wrap: wrap; gap: 16px; margin-top: 14px; font: 400 12px/1.4 var(--mono); color: var(--mute); }
   .legend i { display: inline-block; width: 10px; height: 10px; border-radius: 2px; margin-right: 6px; vertical-align: -1px; background: var(--hydro); }
-  .legend i.w { background: var(--warning); } .legend i.d { background: var(--danger); } .legend i.m { background: var(--info); } .legend i.n { background: var(--faint); }
+  .legend i.w { background: var(--warning); } .legend i.d { background: var(--danger); } .legend i.m { background: var(--ink-2); } .legend i.n { background: var(--faint); opacity: .45; }
 
   footer { margin-top: 56px; padding: 26px 0 40px; border-top: 1px solid var(--line-subtle); font: 400 12px/1.7 var(--mono); color: var(--mute); }
   footer .row { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 10px 24px; }
   footer a { color: var(--mute); } footer a:hover { color: var(--ink); }
-  .note { margin-top: 10px; font-size: 11.5px; }
+  .note { margin-top: 10px; font-size: 12px; }
   @media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }
 </style>
 </head>
@@ -195,10 +162,9 @@
 
 <header>
   <div class="wrap bar">
-    <a class="brand" href="https://corevalley.ai/" aria-label="CoreValley home">
+    <a class="brand" href="https://corevalley.ai/" aria-label="Core Valley home">
       <img class="mark" src="brand/cv-brandmark.svg" alt="" width="44" height="31">
-      <img class="word word-carbon" src="brand/cv-wordmark-carbon.svg" alt="" width="162" height="29">
-      <img class="word word-green" src="brand/cv-wordmark-green.svg" alt="" width="162" height="29">
+      <img class="word" src="brand/cv-wordmark-green.svg" alt="" width="162" height="29">
       <span class="tag">status</span>
     </a>
     <nav aria-label="Status navigation">
@@ -208,12 +174,6 @@
       <a href="#incidents">Incidents</a>
       <a href="https://docs.corevalley.ai/">Docs</a>
     </nav>
-    <!-- Moon on light (what pressing it gives), sun on dark: the homepage's
-         switch. Phosphor regular icons, inlined. -->
-    <button class="theme-btn" type="button" id="theme-btn" aria-label="Switch to dark mode" title="Switch to dark mode">
-      <svg class="moon" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true"><path d="M233.54,142.23a8,8,0,0,0-8-2,88.08,88.08,0,0,1-109.8-109.8,8,8,0,0,0-10-10,104.84,104.84,0,0,0-52.91,37A104,104,0,0,0,136,224a103.09,103.09,0,0,0,62.52-20.88,104.84,104.84,0,0,0,37-52.91A8,8,0,0,0,233.54,142.23ZM188.9,190.34A88,88,0,0,1,65.66,67.11a89,89,0,0,1,31.4-26A106,106,0,0,0,96,56,104.11,104.11,0,0,0,200,160a106,106,0,0,0,14.92-1.06A89,89,0,0,1,188.9,190.34Z"/></svg>
-      <svg class="sun" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true"><path d="M120,40V16a8,8,0,0,1,16,0V40a8,8,0,0,1-16,0Zm72,88a64,64,0,1,1-64-64A64.07,64.07,0,0,1,192,128Zm-16,0a48,48,0,1,0-48,48A48.05,48.05,0,0,0,176,128ZM58.34,69.66A8,8,0,0,0,69.66,58.34l-16-16A8,8,0,0,0,42.34,53.66Zm0,116.68-16,16a8,8,0,0,0,11.32,11.32l16-16a8,8,0,0,0-11.32-11.32ZM192,72a8,8,0,0,0,5.66-2.34l16-16a8,8,0,0,0-11.32-11.32l-16,16A8,8,0,0,0,192,72Zm5.66,114.34a8,8,0,0,0-11.32,11.32l16,16a8,8,0,0,0,11.32-11.32ZM48,128a8,8,0,0,0-8-8H16a8,8,0,0,0,0,16H40A8,8,0,0,0,48,128Zm80,80a8,8,0,0,0-8,8v24a8,8,0,0,0,16,0V216A8,8,0,0,0,128,208Zm112-88H216a8,8,0,0,0,0,16h24a8,8,0,0,0,0-16Z"/></svg>
-    </button>
   </div>
 </header>
 
@@ -281,19 +241,13 @@
   <section id="subscribe">
     <div class="card subscribe">
       <div>
-        <h2>Get notified</h2>
-        <p>Incident and maintenance notices by email. Until subscriptions go live, the form sends a request to the team and we add you by hand.</p>
+        <h2>Stay informed</h2>
+        <p>For incident updates, email <a href="mailto:info@corevalley.ai">info@corevalley.ai</a></p>
         <div class="links">
-          <span title="Coming soon">RSS feed (coming soon)</span>
           <a href="status.json">JSON feed</a>
           <a href="https://corevalley.ai/contact/">Contact support</a>
         </div>
       </div>
-      <form class="sub" action="mailto:info@corevalley.ai" method="get">
-        <input type="hidden" name="subject" value="Subscribe to CoreValley status updates">
-        <input type="email" name="body" placeholder="you@organisation.com.np" aria-label="Email address" required>
-        <button type="submit">Notify me</button>
-      </form>
     </div>
   </section>
 </main>
@@ -301,7 +255,7 @@
 <footer>
   <div class="wrap">
     <div class="row">
-      <span>© <span id="year"></span> CoreValley AI Pvt. Ltd. · Kathmandu, Nepal</span>
+      <span>© <span id="year"></span> Core Valley Pvt. Ltd. · Kathmandu, Nepal</span>
       <span>
         <a href="https://corevalley.ai/">corevalley.ai</a> ·
         <a href="https://docs.corevalley.ai/">Documentation</a> ·
@@ -314,26 +268,6 @@
 </footer>
 
 <script>
-  /* Theme switch: flips <html data-theme>, the browser-chrome colour and the
-     button's label, and saves the choice (the bootstrap in <head> reads it). */
-  (function () {
-    var btn = document.getElementById("theme-btn");
-    var sync = function () {
-      var dark = document.documentElement.getAttribute("data-theme") === "dark";
-      var label = dark ? "Switch to light mode" : "Switch to dark mode";
-      btn.setAttribute("aria-label", label);
-      btn.title = label;
-      var m = document.querySelector('meta[name="theme-color"]');
-      if (m) m.setAttribute("content", dark ? "#000000" : "#F3F5F7");
-    };
-    btn.addEventListener("click", function () {
-      var next = document.documentElement.getAttribute("data-theme") === "dark" ? "light" : "dark";
-      document.documentElement.setAttribute("data-theme", next);
-      try { localStorage.setItem("cv-theme", next); } catch (e) {}
-      sync();
-    });
-    sync();
-  })();
 /* ── Data ──────────────────────────────────────────────────────────────────
    Placeholder feed. No numbers here are measurements: every component has no
    history ("none") and the overall state is "unknown" until a monitor writes
@@ -348,15 +282,15 @@ var STATUS = {
       { id: "docs",     name: "Documentation",      note: "docs.corevalley.ai",                status: "unknown", uptime90: null, history: [] }
     ]},
     { name: "Platform · np-ktm-1", components: [
-      { id: "api",      name: "Control-plane API",  note: "api · auth · metering",          status: "unknown", uptime90: null, history: [] },
-      { id: "pods",     name: "GPU pods",           note: "h200 · mig · hami",              status: "unknown", uptime90: null, history: [] },
-      { id: "jupyter",  name: "JupyterHub",         note: "managed notebooks",              status: "unknown", uptime90: null, history: [] },
-      { id: "endpoints",name: "Model endpoints",    note: "openai-compatible inference",    status: "unknown", uptime90: null, history: [] },
-      { id: "storage",  name: "Object & block storage", note: "volumes · datasets · checkpoints", status: "unknown", uptime90: null, history: [] },
-      { id: "network",  name: "Tenant networking",  note: "vcluster · cilium policy",       status: "unknown", uptime90: null, history: [] }
+      { id: "api",      name: "Control-plane API",  note: "Account and platform API",          status: "unknown", uptime90: null, history: [] },
+      { id: "pods",     name: "GPU pods",           note: "On-demand and reserved GPUs",              status: "unknown", uptime90: null, history: [] },
+      { id: "jupyter",  name: "JupyterHub",         note: "Managed notebooks",              status: "unknown", uptime90: null, history: [] },
+      { id: "endpoints",name: "Model endpoints",    note: "Hosted model inference",    status: "unknown", uptime90: null, history: [] },
+      { id: "storage",  name: "Object & block storage", note: "Volumes, datasets and checkpoints", status: "unknown", uptime90: null, history: [] },
+      { id: "network",  name: "Tenant networking",  note: "Private networks between your workloads",       status: "unknown", uptime90: null, history: [] }
     ]},
     { name: "Business", components: [
-      { id: "billing",  name: "Billing & payments", note: "esewa · khalti · invoices",      status: "unknown", uptime90: null, history: [] }
+      { id: "billing",  name: "Billing & payments", note: "Invoices and payments",      status: "unknown", uptime90: null, history: [] }
     ]}
   ],
   metrics: [
@@ -378,10 +312,18 @@ var OVERALL = {
   unknown:     ["Monitoring not yet connected", "Components are listed; uptime and response-time data will appear once external checks are wired in."]
 };
 var PILL = { operational: "operational", degraded: "degraded", down: "outage", maintenance: "maintenance", unknown: "no data" };
+/* Anything the feed sends that is not a known key becomes "unknown". */
+function known(map, v) { return typeof v === "string" && Object.prototype.hasOwnProperty.call(map, v) ? v : "unknown"; }
+function str(v) { return typeof v === "string" || typeof v === "number" ? String(v) : ""; }
+function arr(v) { return Array.isArray(v) ? v : []; }
+function num(v) { return typeof v === "number" && Number.isFinite(v) ? v : null; }
+function pctText(v) { var n = typeof v === "string" && v.trim() !== "" ? Number(v) : v; return typeof n === "number" && Number.isFinite(n) ? n.toFixed(2) + "%" : "—"; }
+function dateOf(v) { var d = new Date(v); return isNaN(d.getTime()) ? null : d; }
+function fmtSafe(v, tz) { var d = dateOf(v); return d ? fmt(d, tz) : "—"; }
 
 function el(tag, attrs, children) {
   var n = document.createElement(tag);
-  if (attrs) for (var k in attrs) { if (k === "text") n.textContent = attrs[k]; else if (k === "html") n.innerHTML = attrs[k]; else n.setAttribute(k, attrs[k]); }
+  if (attrs) for (var k in attrs) { if (k === "text") n.textContent = attrs[k]; else n.setAttribute(k, attrs[k]); }
   (children || []).forEach(function (c) { if (c) n.appendChild(typeof c === "string" ? document.createTextNode(c) : c); });
   return n;
 }
@@ -394,29 +336,31 @@ function dayLabel(offset) {
 }
 
 function render(data) {
-  var o = OVERALL[data.overall] || OVERALL.unknown;
-  document.getElementById("overall-dot").setAttribute("data-s", data.overall);
+  var ov = known(OVERALL, data.overall), o = OVERALL[ov];
+  document.getElementById("overall-dot").setAttribute("data-s", ov);
   document.getElementById("overall-title").textContent = o[0];
   document.getElementById("overall-sub").textContent = o[1];
 
-  var comps = document.getElementById("components-card"); comps.innerHTML = "";
-  data.groups.forEach(function (g) {
-    comps.appendChild(el("div", { class: "group" }, [el("p", { class: "label", text: g.name })]));
-    g.components.forEach(function (c) {
-      var bars = el("div", { class: "bars", role: "img", "aria-label": "90-day history for " + c.name });
+  var comps = document.getElementById("components-card"); comps.textContent = "";
+  arr(data.groups).forEach(function (g) {
+    comps.appendChild(el("div", { class: "group" }, [el("p", { class: "label", text: str(g.name) })]));
+    arr(g.components).forEach(function (c) {
+      var hist = arr(c.history), cnt = { operational: 0, degraded: 0, down: 0, maintenance: 0 }, seen = 0;
+      var bars = el("div", { class: "bars", role: "img" });
       for (var i = 89; i >= 0; i--) {
-        var day = (c.history || [])[i];
-        var s = day && day.status ? day.status : "none";
-        var t = dayLabel(i) + " · " + (s === "none" ? "no data" : PILL[s] || s);
-        bars.appendChild(el("i", { "data-s": s, title: t }));
+        var day = hist[i];
+        var s = day && typeof day.status === "string" && PILL.hasOwnProperty(day.status) && day.status !== "unknown" ? day.status : "none";
+        if (s !== "none") { cnt[s]++; seen++; }
+        bars.appendChild(el("i", { "data-s": s, "aria-hidden": "true", title: dayLabel(i) + " · " + (s === "none" ? "no data" : PILL[s]) }));
       }
-      var pct = c.uptime90 == null ? "—" : c.uptime90.toFixed(2) + "%";
+      bars.setAttribute("aria-label", "90-day history: " + (seen ? [cnt.operational + (cnt.operational === 1 ? " day" : " days") + " operational", cnt.degraded && cnt.degraded + " degraded", cnt.down && cnt.down + " outage", cnt.maintenance && cnt.maintenance + " maintenance"].filter(Boolean).join(", ") : "no data yet"));
+      var pct = pctText(c.uptime90), cs = known(PILL, c.status);
       comps.appendChild(el("div", { class: "comp" }, [
-        el("div", { class: "name" }, [c.name, el("small", { text: c.note || "" })]),
+        el("div", { class: "name" }, [str(c.name), el("small", { text: str(c.note) })]),
         bars,
         el("div", { class: "pct" }, [
           el("b", { class: "nums", text: pct }),
-          el("span", { class: "pill", "data-s": c.status || "unknown", text: PILL[c.status] || "no data" })
+          el("span", { class: "pill", "data-s": cs, text: PILL[cs] })
         ])
       ]));
     });
@@ -425,33 +369,33 @@ function render(data) {
 
   renderMetrics(data, currentRange);
 
-  var m = document.getElementById("maintenance-card"); m.innerHTML = "";
-  if (!data.maintenance.length) {
+  var m = document.getElementById("maintenance-card"); m.textContent = "";
+  if (!arr(data.maintenance).length) {
     m.appendChild(el("div", { class: "empty-state" }, [el("b", { text: "No maintenance scheduled" }), "Planned work is announced here and by email at least 72 hours ahead, with the affected components and window in Nepal Time."]));
-  } else data.maintenance.forEach(function (w) {
+  } else arr(data.maintenance).forEach(function (w) {
     m.appendChild(el("div", { class: "incident" }, [
-      el("h3", { text: w.title }),
-      el("p", { class: "meta", text: fmt(new Date(w.start), "Asia/Kathmandu") + " → " + fmt(new Date(w.end), "Asia/Kathmandu") + " NPT · " + (w.components || []).join(", ") }),
-      w.note ? el("p", { text: w.note }) : null
+      el("h3", { text: str(w.title) }),
+      el("p", { class: "meta", text: fmtSafe(w.start, "Asia/Kathmandu") + " → " + fmtSafe(w.end, "Asia/Kathmandu") + " NPT · " + arr(w.components).map(str).join(", ") }),
+      w.note ? el("p", { text: str(w.note) }) : null
     ]));
   });
 
-  var inc = document.getElementById("incidents-card"); inc.innerHTML = "";
-  if (!data.incidents.length) {
+  var inc = document.getElementById("incidents-card"); inc.textContent = "";
+  if (!arr(data.incidents).length) {
     inc.appendChild(el("div", { class: "empty-state" }, [el("b", { text: "No incidents reported" }), "When monitoring is connected, incidents appear here with a timeline: investigating → identified → monitoring → resolved."]));
-  } else data.incidents.forEach(function (x) {
+  } else arr(data.incidents).forEach(function (x) {
     inc.appendChild(el("div", { class: "incident" }, [
-      el("h3", { text: x.title }),
-      el("p", { class: "meta", text: (x.status || "").toUpperCase() + " · " + (x.components || []).join(", ") }),
-      el("ol", null, (x.updates || []).map(function (u) {
-        return el("li", null, [el("b", { text: u.state }), u.text, el("time", { datetime: u.time, text: fmt(new Date(u.time), "Asia/Kathmandu") + " NPT" })]);
+      el("h3", { text: str(x.title) }),
+      el("p", { class: "meta", text: str(x.status).toUpperCase() + " · " + arr(x.components).map(str).join(", ") }),
+      el("ol", null, arr(x.updates).map(function (u) {
+        return el("li", null, [el("b", { text: str(u.state) }), str(u.text), el("time", { datetime: str(u.time), text: fmtSafe(u.time, "Asia/Kathmandu") + " NPT" })]);
       }))
     ]));
   });
 
   var stampNpt = document.getElementById("now-npt"), stampUtc = document.getElementById("now-utc");
-  if (data.updatedAt) {
-    var d = new Date(data.updatedAt);
+  var d = data.updatedAt ? dateOf(data.updatedAt) : null;
+  if (d) {
     stampNpt.textContent = "Updated " + fmt(d, "Asia/Kathmandu") + " NPT";
     stampUtc.textContent = fmt(d, "UTC") + " UTC";
   } else {
@@ -462,22 +406,29 @@ function render(data) {
 
 var currentRange = "24h";
 function renderMetrics(data, range) {
-  var grid = document.getElementById("metrics-grid"); grid.innerHTML = "";
-  data.metrics.forEach(function (mt) {
-    var pts = (mt.series && mt.series[range]) || [];
+  var grid = document.getElementById("metrics-grid"); grid.textContent = "";
+  arr(data.metrics).forEach(function (mt) {
+    var unit = str(mt.unit);
+    var pts = arr(mt.series && mt.series[range]).filter(function (p) { return p && num(p.v) !== null; });
     var chart = el("div", { class: "chart" });
     if (pts.length > 1) {
       var max = Math.max.apply(null, pts.map(function (p) { return p.v; })) || 1;
-      var d = pts.map(function (p, i) { var x = (i / (pts.length - 1)) * 100, y = 100 - (p.v / max) * 88; return (i ? "L" : "M") + x.toFixed(2) + " " + y.toFixed(2); }).join(" ");
-      chart.appendChild(el("svg", { viewBox: "0 0 100 100", preserveAspectRatio: "none", html:
-        '<path d="' + d + ' L100 100 L0 100 Z" fill="var(--hydro)" opacity=".12"/><path d="' + d + '" fill="none" stroke="var(--hydro)" stroke-width="1.2" vector-effect="non-scaling-stroke"/>' }));
+      var d = pts.map(function (p, i) { var x = (i / (pts.length - 1)) * 100, y = 100 - (p.v / max) * 88; return (i ? "L" : "M") + (Number.isFinite(x) ? x.toFixed(2) : "0") + " " + (Number.isFinite(y) ? y.toFixed(2) : "100"); }).join(" ");
+      var NS = "http://www.w3.org/2000/svg", svg = document.createElementNS(NS, "svg");
+      svg.setAttribute("viewBox", "0 0 100 100"); svg.setAttribute("preserveAspectRatio", "none");
+      [["path", d + " L100 100 L0 100 Z", { fill: "var(--hydro)", opacity: ".12" }], ["path", d, { fill: "none", stroke: "var(--hydro)", "stroke-width": "1.2", "vector-effect": "non-scaling-stroke" }]].forEach(function (a) {
+        var p = document.createElementNS(NS, a[0]); p.setAttribute("d", a[1]);
+        for (var k in a[2]) p.setAttribute(k, a[2][k]);
+        svg.appendChild(p);
+      });
+      chart.appendChild(svg);
     } else {
       chart.appendChild(el("div", { class: "empty", text: "Awaiting data · " + range }));
     }
-    var last = pts.length ? pts[pts.length - 1].v + " " + mt.unit : "—";
-    var avg = pts.length ? Math.round(pts.reduce(function (a, p) { return a + p.v; }, 0) / pts.length) + " " + mt.unit : "—";
+    var last = pts.length ? pts[pts.length - 1].v + " " + unit : "—";
+    var avg = pts.length ? Math.round(pts.reduce(function (a, p) { return a + p.v; }, 0) / pts.length) + " " + unit : "—";
     grid.appendChild(el("div", { class: "card metric" }, [
-      el("div", { class: "top" }, [el("b", { text: mt.name }), el("span", { class: "nums", text: "now " + last })]),
+      el("div", { class: "top" }, [el("b", { text: str(mt.name) }), el("span", { class: "nums", text: "now " + last })]),
       chart,
       el("div", { class: "foot" }, [el("span", { text: range + " · avg " + avg }), el("span", { text: "p95 —" })])
     ]));
@@ -500,12 +451,12 @@ render(LIVE);
 /* status.json beside the page overrides the inline placeholder. Fails
    quietly (file: URLs, missing file, offline) and keeps the placeholder. */
 fetch("status.json", { cache: "no-store" }).then(function (r) { return r.ok ? r.json() : null; }).then(function (json) {
-  if (json && json.groups) { LIVE = json; render(LIVE); }
+  if (json && Array.isArray(json.groups)) { LIVE = json; render(LIVE); }
 }).catch(function () {});
 
 /* Re-render the clock once a minute so a page left open stays honest. */
 setInterval(function () {
-  if (!LIVE.updatedAt) document.getElementById("now-utc").textContent = fmt(new Date(), "Asia/Kathmandu") + " NPT";
+  if (!dateOf(LIVE.updatedAt)) document.getElementById("now-utc").textContent = fmt(new Date(), "Asia/Kathmandu") + " NPT";
 }, 60000);
 </script>
 </body>
