@@ -1,0 +1,18 @@
+{
+  "website": {
+    "2026-12-18": {
+      "checks": 1,
+      "up": 1,
+      "ms_total": 323,
+      "excluded": 0
+    }
+  },
+  "docs": {
+    "2026-12-18": {
+      "checks": 1,
+      "up": 1,
+      "ms_total": 190,
+      "excluded": 0
+    }
+  }
+}
