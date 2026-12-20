@@ -13,9 +13,9 @@
       "excluded": 0
     },
     "2026-12-20": {
-      "checks": 3,
-      "up": 3,
-      "ms_total": 1001,
+      "checks": 4,
+      "up": 4,
+      "ms_total": 1316,
       "excluded": 0
     }
   },
@@ -33,9 +33,9 @@
       "excluded": 0
     },
     "2026-12-20": {
-      "checks": 3,
-      "up": 3,
-      "ms_total": 620,
+      "checks": 4,
+      "up": 4,
+      "ms_total": 809,
       "excluded": 0
     }
   }
