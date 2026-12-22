@@ -17,8 +17,8 @@ logo files and self-hosted fonts it uses.
 4. fails the run if any component is down. GitHub's failed-run email is the
    alert.
 
-Checks run on GitHub's servers, outside Nepal. If the feed is missing or older
-than 30 minutes the page says "Checks are delayed." rather than showing green.
+Checks run on GitHub's servers, outside Nepal. The page shows the last
+recorded status with the time it was updated.
 
 ## Where the data lives
 
@@ -129,7 +129,7 @@ a component is down, so the data is always saved.
 
 ```jsonc
 {
-  "updatedAt": "2026-12-18T04:15:00Z",      // ISO 8601, UTC; null or older than 30 minutes = "Checks are delayed."
+  "updatedAt": "2026-12-18T04:15:00Z",      // ISO 8601, UTC; shown as "Updated …" above the headline
   "overall": "operational",                 // operational | degraded | partial | major | maintenance | unknown
   "groups": [
     { "name": "Customer surfaces", "components": [

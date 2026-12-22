@@ -21,9 +21,8 @@
   HOSTING   GitHub Pages. .github/workflows/monitor.yml publishes this page,
             brand/, fonts/ and a fresh status.json every 5 minutes.
   DATA      The page renders from the status.json beside it, written by
-            monitor/run.mjs (schema in README.md). The STATUS object at the
-            bottom of this file is only the fallback when that file cannot
-            be read.
+            monitor/run.mjs (schema in README.md). The STATUS object at the bottom of this
+            file is only the fallback when that file cannot be read.
   THEME     Dark only.
 -->
 <style>
@@ -85,12 +84,16 @@
   }
 
   /* Page hero as on the site: kicker, display heading, lead. */
-  .hero { padding: clamp(4rem, 2rem + 6vw, 7rem) 0 0; }
+  .hero { padding: clamp(3rem, 1.5rem + 4vw, 5rem) 0 0; }
   .hero h1 { margin: 16px 0 0; max-width: 16ch; font-size: var(--fs-display-2); line-height: 1; font-weight: 600; letter-spacing: -.03em; }
   .lede { margin: 24px 0 0; max-width: 42rem; font-size: var(--fs-lead); line-height: 1.45; letter-spacing: -.011em; color: var(--ink-2); }
-  .stamp { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; margin: 28px 0 0; font: 400 12px/1.6 var(--mono); color: var(--mute); }
+  .stamp { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 12px; margin: 0; font: 500 15px/1.5 var(--mono); color: var(--ink); }
+  .stamp #now-utc { font-weight: 400; color: var(--mute); }
+  .stamp #now-utc::before { content: "· "; }
+  @media (max-width: 560px) { .stamp #now-utc::before { content: none; } } /* UTC wraps to its own line */
 
   section { padding: clamp(4rem, 2rem + 4vw, 6rem) 0 0; }
+  #components { padding-top: clamp(2.5rem, 1.5rem + 2vw, 3.5rem); }
   /* Section heads as on the site: kicker, then a two-tone title. */
   .sec-head { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 16px 24px; margin-bottom: 28px; }
   .sec-head .label { margin: 0; }
@@ -109,15 +112,12 @@
   .bars i[data-s="maintenance"] { background: var(--ink-2); }
   .bars i[data-s="none"] { background: var(--faint); opacity: .45; }
   .bars i:hover { opacity: 1; outline: 1px solid var(--ink); }
-  .pct { text-align: right; min-width: 136px; } /* fits the widest pill, so every row's bars line up */
+  .pct { text-align: right; min-width: 120px; } /* fits the widest status word, so every row's bars line up */
   .pct b { display: block; font: 500 15px/1.2 var(--mono); }
   .pct span { font: 400 12px/1.4 var(--mono); color: var(--mute); }
-  .pill { display: inline-flex; align-items: center; gap: 6px; font: 500 12px/1 var(--mono); letter-spacing: .14em; text-transform: uppercase; padding: 6px 9px; border-radius: 999px; border: 1px solid var(--line); color: var(--ink-2); }
-  .pill::before { content: ""; width: 6px; height: 6px; border-radius: 999px; background: var(--hydro); }
-  .pill[data-s="degraded"]::before { background: var(--warning); }
-  .pill[data-s="down"]::before, .pill[data-s="partial"]::before, .pill[data-s="major"]::before { background: var(--danger); }
-  .pill[data-s="maintenance"]::before { background: var(--ink-2); }
-  .pill[data-s="unknown"]::before { background: var(--mute); }
+  .state { font: 500 12px/1.4 var(--mono); letter-spacing: .14em; text-transform: uppercase; color: var(--mute); }
+  .state[data-s="degraded"] { color: var(--warning); }
+  .state[data-s="down"] { color: var(--danger); }
   .axis { display: flex; justify-content: space-between; padding: 8px 22px 12px; font: 400 12px/1.4 var(--mono); color: var(--mute); }
   @media (max-width: 720px) { .comp { grid-template-columns: 1fr auto; } .comp .bars { grid-column: 1 / -1; } }
 
@@ -187,14 +187,12 @@
 
 <main class="wrap">
   <div class="hero" role="status" aria-live="polite">
-    <p class="label">Status · np-ktm-1 · Kathmandu, Nepal</p>
-    <h1 id="overall-title">Checking status…</h1>
-    <p class="lede" id="overall-sub">Loading the latest checks.</p>
     <p class="stamp">
-      <span class="pill" id="overall-dot" data-s="unknown">checking</span>
       <span id="now-npt">—</span>
       <span id="now-utc">—</span>
     </p>
+    <h1 id="overall-title">Checking status…</h1>
+    <p class="lede" id="overall-sub">Loading the latest checks.</p>
     <noscript><p class="empty-state" style="padding:16px 0">Status data needs JavaScript to render. For the current state, email <a href="mailto:info@corevalley.ai">info@corevalley.ai</a>.</p></noscript>
   </div>
 
@@ -222,8 +220,8 @@
         <h2>Response times. <span>Checked every 5 minutes from outside Nepal.</span></h2>
       </div>
       <div class="range" role="group" aria-label="Time range">
-        <button type="button" aria-pressed="true" data-range="24h">24h</button>
-        <button type="button" aria-pressed="false" data-range="7d">7d</button>
+        <button type="button" aria-pressed="false" data-range="24h">24h</button>
+        <button type="button" aria-pressed="true" data-range="7d">7d</button>
         <button type="button" aria-pressed="false" data-range="30d">30d</button>
       </div>
     </div>
@@ -333,14 +331,7 @@ function dayLabel(offset) {
 
 function render(data) {
   var ov = known(OVERALL, data.overall), o = OVERALL[ov];
-  /* A feed older than 30 minutes (or none at all) must not show a green headline. */
   var upd = dateOf(data.updatedAt);
-  if (!upd || Date.now() - upd.getTime() > 30 * 60000) {
-    ov = "unknown";
-    o = ["Checks are delayed.", upd ? "The last check ran " + fmt(upd, "Asia/Kathmandu") + " NPT. Figures below may be out of date." : "Checks haven't started yet.", "delayed"];
-  }
-  var ovPill = document.getElementById("overall-dot");
-  ovPill.setAttribute("data-s", ov); ovPill.textContent = o[2];
   document.getElementById("overall-title").textContent = o[0];
   document.getElementById("overall-sub").textContent = o[1];
 
@@ -364,7 +355,7 @@ function render(data) {
         bars,
         el("div", { class: "pct" }, [
           el("b", { class: "nums", text: pct }),
-          el("span", { class: "pill", "data-s": cs, text: PILL[cs] })
+          el("span", { class: "state", "data-s": cs, text: PILL[cs] })
         ])
       ]));
     });
@@ -401,14 +392,14 @@ function render(data) {
   var d = upd;
   if (d) {
     stampNpt.textContent = "Updated " + fmt(d, "Asia/Kathmandu") + " NPT";
-    stampUtc.textContent = "· " + fmt(d, "UTC") + " UTC";
+    stampUtc.textContent = fmt(d, "UTC") + " UTC";
   } else {
     stampNpt.textContent = "No monitor data yet";
-    stampUtc.textContent = "· " + fmt(new Date(), "Asia/Kathmandu") + " NPT";
+    stampUtc.textContent = fmt(new Date(), "Asia/Kathmandu") + " NPT";
   }
 }
 
-var currentRange = "24h";
+var currentRange = "7d";
 function renderMetrics(data, range) {
   var grid = document.getElementById("metrics-grid"); grid.textContent = "";
   arr(data.metrics).forEach(function (mt) {
@@ -462,7 +453,7 @@ function load() {
 }
 load();
 
-/* Refetch once a minute so a page left open stays honest (new data, or the stale warning). */
+/* Refetch once a minute so a page left open picks up new checks. */
 setInterval(load, 60000);
 </script>
 </body>
