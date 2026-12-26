@@ -53,6 +53,12 @@
       "up": 4,
       "ms_total": 1214,
       "excluded": 0
+    },
+    "2026-12-27": {
+      "checks": 1,
+      "up": 1,
+      "ms_total": 232,
+      "excluded": 0
     }
   },
   "docs": {
@@ -108,6 +114,12 @@
       "checks": 4,
       "up": 4,
       "ms_total": 962,
+      "excluded": 0
+    },
+    "2026-12-27": {
+      "checks": 1,
+      "up": 1,
+      "ms_total": 176,
       "excluded": 0
     }
   }
