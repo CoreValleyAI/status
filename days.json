@@ -91,9 +91,9 @@
       "excluded": 0
     },
     "2027-01-02": {
-      "checks": 1,
-      "up": 1,
-      "ms_total": 275,
+      "checks": 2,
+      "up": 2,
+      "ms_total": 528,
       "excluded": 0
     }
   },
@@ -189,9 +189,9 @@
       "excluded": 0
     },
     "2027-01-02": {
-      "checks": 1,
-      "up": 1,
-      "ms_total": 219,
+      "checks": 2,
+      "up": 2,
+      "ms_total": 413,
       "excluded": 0
     }
   }
